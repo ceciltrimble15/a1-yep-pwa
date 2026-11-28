@@ -1,6 +1,7 @@
 import { createContext, useContext, useLayoutEffect, useMemo, useState } from 'react';
 import { REFLECTION_PROMPTS, getExposureMissions } from '../data/exposureProcess';
 import { demoYouth as baseDemoYouth } from '../data/demoYouth';
+import { SORTING_OBSERVATIONS } from '../data/foundationActivity';
 import { DEFAULT_MODE, isValidMode } from '../data/modes';
 import { EMPTY_PILOT_PROGRESS, migrateLaneProgress } from '../data/laneProgress';
 
@@ -104,6 +105,26 @@ export function YEPProvider({ children }) {
   function saveLessonDraft(kind, draft) {
     if (!['dailyQuest', 'stemSin'].includes(kind)) return;
     setPilotProgress((progress) => ({ ...progress, [`${kind}Draft`]: draft }));
+  }
+
+  function saveFoundationSortingTest(before, after, reflection) {
+    const words = reflection.trim();
+    const validTime = (seconds) => Number.isInteger(seconds) && seconds >= 1 && seconds <= 999;
+    if (mode !== 'explorer' || !validTime(before) || !validTime(after) || !words || words.length > 300) return false;
+    setPilotProgress((progress) => {
+      const saved = progress.foundationSortingTest;
+      if (saved?.before === before && saved.after === after && saved.reflection === words) return progress;
+      return { ...progress, foundationSortingTest: { before, after, reflection: words, observation: '' } };
+    });
+    return true;
+  }
+
+  function reviewFoundationSortingTest(observation) {
+    if (mode !== 'explorer' || !SORTING_OBSERVATIONS.includes(observation)) return;
+    setPilotProgress((progress) => {
+      const saved = progress.foundationSortingTest;
+      return saved ? { ...progress, foundationSortingTest: { ...saved, observation } } : progress;
+    });
   }
 
   function saveMirrorDraft(draft) {
@@ -268,7 +289,7 @@ export function YEPProvider({ children }) {
     screen, track, youthName, powerName, directionProfile, exposureLog, mirrorScores, mirrorResult, currentMission,
     missionStepsDone, missionComplete, reflection, reflectionSubmitted, finisherLetter, mode,
     pilotProgress, demoYouth, activeYouth, selectTrack, saveDirectionProfile, saveExposureReaction, saveLessonDraft, saveMirrorDraft, submitMirror, selectMission,
-    toggleMissionStep, completeMission, submitReflection, completeDailyQuest, toggleWeeklyActivity,
+    saveFoundationSortingTest, reviewFoundationSortingTest, toggleMissionStep, completeMission, submitReflection, completeDailyQuest, toggleWeeklyActivity,
     completeStemSin, completeBossChallenge, saveMentorQuestion, navigate, setScreen,
     setMode, resetSession,
   };

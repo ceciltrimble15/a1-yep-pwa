@@ -4,7 +4,7 @@ export const EMPTY_PILOT_PROGRESS = {
   dailyQuestText: '', dailyQuestQuestId: null, dailyQuestComplete: false, weeklyCompleted: [],
   stemSinText: '', stemSinChoice: '', stemSinComplete: false, bossText: '', bossComplete: false,
   dailyQuestChoiceProof: null, dailyQuestEvidenceType: '', dailyQuestCoachedResponse: null, dailyQuestGrowthProof: null, stemSinChoiceProof: null, stemSinEvidenceType: '',
-  mentorQuestion: '', mirrorDraft: null, dailyQuestDraft: null, stemSinDraft: null,
+  foundationSortingTest: null, mentorQuestion: '', mirrorDraft: null, dailyQuestDraft: null, stemSinDraft: null,
 };
 
 // Retain legacy proof only in its saved lane, never in a URL-selected new lane.

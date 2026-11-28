@@ -1,0 +1,113 @@
+.activity {
+  display: grid;
+  gap: 14px;
+  margin: 18px 0;
+  padding: clamp(14px, 3vw, 24px);
+  border: 1px solid var(--line-strong);
+  border-radius: 20px;
+  background: var(--panel);
+  color: var(--text);
+}
+
+.activity :is(h2, h3, h4, p, ol) {
+  margin: 0;
+}
+
+.activity ol {
+  padding-inline-start: 22px;
+}
+
+.activity li + li {
+  margin-top: 8px;
+}
+
+.activity p,
+.activity li {
+  line-height: 1.5;
+}
+
+.sortingArt {
+  width: min(100%, 400px);
+  height: auto;
+  border-radius: 14px;
+}
+
+.comparison {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.setup {
+  display: grid;
+  gap: 10px;
+  padding: 12px;
+  border-radius: 14px;
+  border: 1px solid var(--line-strong);
+}
+
+.students {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 4px;
+}
+
+.students span {
+  display: grid;
+  min-height: 30px;
+  place-items: center;
+  border-radius: 7px;
+  background: #e0edff;
+  color: #173965;
+}
+
+.students span[data-served="true"] {
+  background: #c2f3db;
+  color: #155740;
+}
+
+.controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
+.result {
+  padding: 12px;
+  background: #e0edff;
+  color: #173965;
+  border-radius: 12px;
+}
+
+.activity form,
+.activity label {
+  display: grid;
+  gap: 10px;
+  min-width: 0;
+}
+
+.activity form button {
+  justify-self: start;
+}
+
+.activity form :is(input, select, textarea) {
+  width: 100%;
+  min-height: 44px;
+  padding: 8px 10px;
+  border: 1px solid var(--line-strong);
+  border-radius: 8px;
+  background: var(--bg, #10274b);
+  color: var(--text);
+  font: inherit;
+}
+
+.activity form textarea {
+  resize: vertical;
+}
+
+@media (max-width: 540px) {
+  .students {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}

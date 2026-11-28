@@ -2,6 +2,8 @@ import { useState } from 'react';
 import { ArrowRight, Check, CheckCircle2, Compass, Flag, Lightbulb, Target } from 'lucide-react';
 import { useYEP } from '../context/YEPContext';
 import { getReflectionLearning, getExposureMissions, getMissionLearning } from '../data/exposureProcess';
+import { SORTING_TEST_MISSION } from '../data/foundationActivity';
+import { FoundationSortingTest } from './FoundationActivity';
 import Shell from '../components/Shell';
 import LaneStoryScene from '../components/LaneStoryScene';
 import YEPGuide from '../components/YEPGuide';
@@ -99,6 +101,8 @@ export default function FinisherMission() {
         <span style={{ fontSize: 13, fontWeight: 900, letterSpacing: '.09em', color: 'var(--electric)' }}>LEARNING QUESTION</span>
         <p style={{ fontSize: 20, lineHeight: 1.45, margin: '7px 0 0' }}>{learning.question}</p>
       </div>
+
+      {mode === 'explorer' && m.id === SORTING_TEST_MISSION && <FoundationSortingTest />}
 
       <div id="exposure-mission-steps" style={{ display: 'grid', gap: 12, margin: '22px 0' }}>
         {m.steps.map((step, index) => <button

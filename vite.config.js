@@ -12,6 +12,7 @@ export default defineConfig({
     VitePWA({
       registerType: 'autoUpdate',
       includeAssets: ['a1-suppliers-logo.png', 'coach/*.mp3', 'coach/*.webp'],
+      workbox: { globPatterns: ['**/*.{js,wasm,css,html}', 'assets/foundation-*.webp'] },
       manifest: {
         name: 'A/1 Suppliers — YEP / Y.A.E.P. · The Process',
         short_name: 'YEP Process',

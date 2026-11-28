@@ -4090,14 +4090,16 @@ button.card:hover {
 }
 
 .foundationLunchQuestArt {
+  position: relative;
   margin-top: 16px;
   overflow: hidden;
   border-radius: 24px;
   border: 1px solid rgba(212,160,23,.2);
   background: #0b1d3a;
+  box-shadow: 0 18px 42px rgba(2,8,20,.28);
 }
 
-.foundationLunchQuestArt svg {
+.foundationLunchQuestArt img {
   display: block;
   width: 100%;
   height: auto;
@@ -4332,10 +4334,6 @@ button.card:hover {
 
 
 /* Foundation Daily Quest: interactive visual scene */
-.foundationLunchQuestArt {
-  position: relative;
-  box-shadow: 0 18px 42px rgba(2,8,20,.28);
-}
 .foundationLunchQuestArt::after {
   content: '';
   position: absolute;
@@ -4382,9 +4380,9 @@ button.card:hover {
   font-size: 13px;
   line-height: 1.2;
 }
-.foundationQuestHotspots button[data-index='0'] { left: 5%; bottom: 28%; }
-.foundationQuestHotspots button[data-index='1'] { right: 4%; top: 13%; }
-.foundationQuestHotspots button[data-index='2'] { left: 10%; bottom: 4%; }
+.foundationQuestHotspots button[data-index='0'] { left: 8%; top: 22%; }
+.foundationQuestHotspots button[data-index='1'] { right: 4%; top: 11%; }
+.foundationQuestHotspots button[data-index='2'] { right: 12%; bottom: 6%; }
 .foundationQuestHotspots button[data-selected='true'] {
   transform: scale(1.05);
   background: #F5C94A;
@@ -4422,9 +4420,16 @@ button.card:hover {
   .foundationQuestHotspots button strong {
     font-size: 11px;
   }
-  .foundationQuestHotspots button[data-index='0'] { left: 3%; bottom: 30%; }
-  .foundationQuestHotspots button[data-index='1'] { right: 3%; top: 12%; }
-  .foundationQuestHotspots button[data-index='2'] { left: 5%; bottom: 3%; }
+}
+@media (max-width: 480px) {
+  .foundationQuestHotspots button {
+    width: 44px;
+    padding: 0;
+    justify-content: center;
+  }
+  .foundationQuestHotspots button strong {
+    display: none;
+  }
 }
 
 /* S.T.E.M.Sin illustrated lab: one Foundation tool in view at a time. */
@@ -4534,3 +4539,21 @@ button.card:hover {
 .foundationCoachFeedback p { margin: 9px 0 5px; color: #fff; font-size: 19px; line-height: 1.45; }
 .foundationCoachFeedback small { display: block; color: #d8e4f3; font-size: 15px; line-height: 1.4; }
 .foundationQuestBigChoices button:disabled { cursor: default; opacity: .8; }
+
+.foundationQuestTest {
+  width: 100%;
+  max-width: 720px;
+  text-align: left;
+}
+
+.foundationQuestTest summary {
+  display: list-item;
+  min-height: 44px;
+  padding: 12px 18px;
+  border: 1px solid var(--line-strong);
+  border-radius: 14px;
+  background: var(--panel);
+  color: var(--text);
+  font-weight: 800;
+  cursor: pointer;
+}

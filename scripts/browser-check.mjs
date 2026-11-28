@@ -151,7 +151,11 @@ async function exercise(view, mode) {
     await tap(page.getByRole('button', { name: 'Show me', exact: true }));
     assert.equal(await page.locator('[aria-label="Guide example"]').count(), 1);
     await tap(page.getByRole('button', { name: 'Hide example', exact: true }));
-    if (mode === 'explorer') await tap(page.getByRole('button', { name: /^Problem 1:/ }));
+    if (mode === 'explorer') {
+      const cafeteria = page.getByRole('img', { name: /^Seven students/ });
+      assert.equal(await cafeteria.evaluate((img) => img.decode().then(() => img.naturalWidth)), 1200);
+      await tap(page.getByRole('button', { name: /^Problem 1:/ }));
+    }
     else await tap(page.locator('[aria-label="Choose the problem you notice"] button').first());
     await check(page, () => document.activeElement?.tagName === 'H2' && document.activeElement.getBoundingClientRect().top >= 0, 'next guide visible');
     const draft = (await session(page)).pilotProgress.dailyQuestDraft;
@@ -174,6 +178,17 @@ async function exercise(view, mode) {
       await page.reload({ waitUntil: 'domcontentloaded' });
       assert.equal((await session(page)).pilotProgress.dailyQuestDraft.coachAttempts, 1, 'coaching attempts survive reload');
       await tap(page.getByRole('button', { name: coach.choices[coach.correctIndex], exact: true }));
+      const comparison = page.getByRole('region', { name: 'Run the lunch lines' });
+      await tap(comparison.getByRole('button', { name: 'Start Round 1' }));
+      assert.equal(await comparison.getByText('1 served · 5 waiting').count(), 1);
+      assert.equal(await comparison.getByText('2 served · 4 waiting').count(), 1);
+      for (let round = 2; round <= 6; round++) {
+        await tap(comparison.getByRole('button', { name: 'Next Round' }));
+      }
+      assert.equal(await comparison.getByText('6 served · 0 waiting').count(), 2);
+      assert.ok(await comparison.getByRole('button', { name: 'Next Round' }).isDisabled());
+      await tap(comparison.getByRole('button', { name: 'Start Over' }));
+      assert.equal(await comparison.getByText('0 served · 6 waiting').count(), 2);
       await tap(page.getByRole('button', { name: 'Grow My Thinking', exact: true }));
       const weakGrowth = FOUNDATION_GROW.correctIndex === 0 ? 1 : 0;
       await tap(page.getByRole('button', { name: FOUNDATION_GROW.choices[weakGrowth], exact: true }));
@@ -195,6 +210,16 @@ async function exercise(view, mode) {
       assert.equal(growthSaved.dailyQuestGrowthProof.transferPassed, true, 'new scenario saved');
       assert.equal(growthSaved.dailyQuestGrowthProof.reflectionStatus, 'awaiting-facilitator-review');
       assert.equal(growthSaved.dailyQuestGrowthProof.mastery, 'not-verified');
+      await tap(page.getByText('Try a Real Test', { exact: true }));
+      const sorting = page.getByRole('region', { name: 'Try it for real' });
+      await sorting.getByLabel('Before grouping (seconds)').fill('12');
+      await sorting.getByLabel('After grouping (seconds)').fill('7');
+      await sorting.getByLabel('What did you notice?').fill('I found the markers faster when they were together.');
+      await tap(sorting.getByRole('button', { name: 'Save My Test Results' }));
+      assert.deepEqual((await session(page)).pilotProgress.foundationSortingTest, {
+        before: 12, after: 7, reflection: 'I found the markers faster when they were together.', observation: '',
+      });
+      assert.equal((await session(page)).currentMission, null, 'recording a test leaves the learner’s mission selection alone');
     }
     else {
       await tap(page.getByRole('button', { name: 'Review My Choices', exact: true }));
@@ -295,6 +320,23 @@ async function exercise(view, mode) {
       assert.equal(await page.locator('#foundation-growth-reflection').inputValue(), earned.pilotProgress.dailyQuestGrowthProof.reflection);
       await tap(page.getByRole('button', { name: 'Update My Proof', exact: true }));
       assert.deepEqual((await session(page)).pilotProgress, earned.pilotProgress);
+      await tap(page.getByRole('button', { name: 'Program Home', exact: true }));
+      await tap(page.getByText('Facilitator tools · this tablet only', { exact: true }));
+      await tap(page.getByRole('button', { name: /Admin Review/ }));
+      const review = page.getByRole('region', { name: 'FINISHER hands-on test' });
+      assert.match(await review.innerText(), /5 seconds less/);
+      await review.getByLabel('How did the learner explain the result?').selectOption('Explained after a clue');
+      await tap(review.getByRole('button', { name: 'Save Facilitator Observation' }));
+      await page.reload({ waitUntil: 'domcontentloaded' });
+      assert.match(await review.getByRole('status').innerText(), /Saved observation: Explained after a clue/);
+      await tap(page.getByRole('button', { name: 'Daily Quest', exact: true }));
+      await tap(page.getByText('Try a Real Test', { exact: true }));
+      const sorting = page.getByRole('region', { name: 'Try it for real' });
+      assert.equal(await sorting.getByLabel('After grouping (seconds)').inputValue(), '7');
+      await sorting.getByLabel('After grouping (seconds)').fill('12');
+      await tap(sorting.getByRole('button', { name: 'Save My Test Results' }));
+      assert.equal((await session(page)).pilotProgress.foundationSortingTest.observation, '', 'updated measurements require a new observation');
+      assert.match(await sorting.innerText(), /Both tries took the same time/);
     }
     await layout(page);
     assert.deepEqual(errors, [], 'no uncaught page errors');

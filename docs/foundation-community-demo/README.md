@@ -1,4 +1,4 @@
-# Five minutes with Quest Buddy
+# Community council rehearsal with Quest Buddy
 
 Use a fresh browser profile on the shared tablet and enter a fictional power name such as **Robin**. Open the preview online once before the meeting. Keep the same browser and preview address when reopening a saved session.
 
@@ -10,6 +10,12 @@ Use a fresh browser profile on the shared tablet and enter a fictional power nam
 | 3:00–3:40 | Open **Mirror Results → Start My Mirror**. Answer the four questions about what caught your attention, what you explored, what interests you, and what help you want. Tap **Save My Check-In**. Read one saved answer together and use it to pick a FINISHER action. |
 | 3:40–4:35 | For **Spot a Helpful Idea**, look around the meeting table with the child, notice a small problem, explain one helpful idea, and say what you would try next. Mark each step after doing it together. Tap **Finish My Mission**, write a sentence in the learner’s own words, and submit the reflection. |
 | 4:35–5:00 | Open **Program Home → Facilitator tools · this tablet only → Admin Review**. Point to Robin’s actual choices, clue attempts, transfer reflection, tool and test plan, Mirror answers, mission and final reflection. To review the original work, reopen Daily Quest and tap **Review My Response**. |
+
+## Hands-on addition for the council
+
+Set out three markers, three sticky-note pads, and a stopwatch. Use a fictional profile. In **A Better Lunch Line**, run both layouts to compare the same six students at one and two serving spots. After saving the quest, open **Try a Real Test**. Time the same volunteer picking out the markers from the mixed setup and the grouped setup. Save both times and a short reflection, then open **Program Home → Facilitator tools · this tablet only → Admin Review** and record how much help the volunteer needed to explain the result.
+
+Allow about three extra minutes for the comparison and the hands-on test. The original timed walkthrough above still covers the full Foundation demo if you want to show Mirror and the broader FINISHER mission.
 
 ## Review materials
 

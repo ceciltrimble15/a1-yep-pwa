@@ -3,6 +3,7 @@ import { getProgramContent } from '../data/pilotContent';
 import { getReflectionSummary } from '../data/exposureProcess';
 import { MODES } from '../data/modes';
 import { proofDescription, proofStatus } from '../data/proofEvidence';
+import { FoundationSortingReview } from './FoundationActivity';
 import Shell from '../components/Shell';
 import styles from './PilotScreens.module.css';
 import ui from '../styles/ui.module.css';
@@ -157,7 +158,7 @@ export function DemoAdminReview() {
       <ScreenHead
         eyebrow="Admin Review · Demo V0.5"
         title="Workbook + Tablet Proof Readout"
-        sub="Read-only review of the active tablet demo record. This is not the final multi-user source-of-truth backend."
+        sub="Review the active demo record and save a facilitator observation on this tablet."
       />
       <div className={styles.profileGrid}>
         <StatusCard label="Program" value={program.program} />
@@ -196,6 +197,7 @@ export function DemoAdminReview() {
               ? `New-situation attempts: ${pilotProgress.dailyQuestDraft.growthAttempts}. ${pilotProgress.dailyQuestDraft.growthPassed ? 'Waiting for reflection and saving.' : 'The learner needs more guided practice.'}`
               : 'The learner has not completed a new-situation transfer or a growth reflection.'}
         />}
+        {mode === 'explorer' && <FoundationSortingReview />}
         <ProofCard label="S.T.E.M.Sin Proof" status={proofStatus(pilotProgress, 'stemSin')} text={proofDescription(pilotProgress, 'stemSin')} />
         <ProofCard label="Boss Challenge Proof" status={pilotProgress.bossComplete ? 'Complete' : 'Open'} text={pilotProgress.bossText} />
         <ProofCard label="Mentor Question Proof" status={pilotProgress.mentorQuestion ? 'Saved' : 'Open'} text={pilotProgress.mentorQuestion} />

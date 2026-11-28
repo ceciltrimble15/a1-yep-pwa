@@ -205,6 +205,9 @@ try {
   assert.equal(await page.getByRole('heading', { name: 'Check Your Growth', exact: true }).count(), 1);
   await page.getByRole('button', { name: 'Program Home', exact: true }).click();
   assert.equal(await page.locator('[aria-label="The four YEP learning lanes"] > button').count(), 4);
+  await page.getByRole('button', { name: 'Daily Quest', exact: true }).click();
+  const cafeteria = page.getByRole('img', { name: /^Seven students/ });
+  assert.equal(await cafeteria.evaluate((img) => img.decode().then(() => img.naturalWidth)), 1200, 'new cafeteria artwork works offline without a prior quest visit');
   results.push({ check: 'warm cached offline reload and home navigation', status: 'PASS', limitation: 'first visit requires a connection; physical offline/audio acceptance pending' });
   await context.close();
   console.log(JSON.stringify(results.map(({ measurements, ...summary }) => summary), null, 2));
