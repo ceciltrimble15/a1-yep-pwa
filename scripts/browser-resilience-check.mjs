@@ -205,10 +205,28 @@ try {
   assert.equal(await page.getByRole('heading', { name: 'Check Your Growth', exact: true }).count(), 1);
   await page.getByRole('button', { name: 'Program Home', exact: true }).click();
   assert.equal(await page.locator('[aria-label="The four YEP learning lanes"] > button').count(), 4);
-  await page.getByRole('button', { name: 'Daily Quest', exact: true }).click();
+  results.push({ check: 'warm cached offline reload and home navigation', status: 'PASS', limitation: 'first visit requires a connection; physical offline/audio acceptance pending' });
+  await context.close();
+
+  context = await browser.newContext();
+  page = await context.newPage();
+  await page.goto(url, { waitUntil: 'domcontentloaded' });
+  await page.getByRole('checkbox').check();
+  await page.getByRole('button', { name: /01\s*AGES\s*7-10/ }).click();
+  await page.locator('#powerName').fill('Demo Comet');
+  await page.getByRole('button', { name: 'Start My YEP Introduction', exact: true }).click();
+  await page.evaluate(async () => { await navigator.serviceWorker.ready; });
+  await page.waitForFunction(() => !!navigator.serviceWorker.controller);
+  await context.setOffline(true);
+  await page.reload({ waitUntil: 'domcontentloaded' });
+  await page.getByRole('button', { name: 'Start My First Check-In', exact: true }).click();
+  for (const option of ['Building things', 'I keep trying', 'Trying it', 'Help somebody']) {
+    await page.getByRole('button', { name: new RegExp(option) }).click();
+  }
+  await page.getByRole('button', { name: 'Start My First Daily Quest', exact: true }).click();
   const cafeteria = page.getByRole('img', { name: /^Seven students/ });
   assert.equal(await cafeteria.evaluate((img) => img.decode().then(() => img.naturalWidth)), 1200, 'new cafeteria artwork works offline without a prior quest visit');
-  results.push({ check: 'warm cached offline reload and home navigation', status: 'PASS', limitation: 'first visit requires a connection; physical offline/audio acceptance pending' });
+  results.push({ check: 'Foundation cafeteria artwork loads on a first quest visit while offline', status: 'PASS' });
   await context.close();
   console.log(JSON.stringify(results.map(({ measurements, ...summary }) => summary), null, 2));
 } finally {
