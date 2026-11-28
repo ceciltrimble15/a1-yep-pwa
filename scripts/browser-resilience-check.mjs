@@ -83,8 +83,10 @@ try {
   await page.getByRole('button', { name: 'Daily Quest', exact: true }).click();
   await page.getByRole('button', { name: 'Hear lesson', exact: true }).click();
   await page.getByRole('button', { name: 'Stop lesson', exact: true }).click();
-  await page.getByRole('button', { name: /Hear the word/ }).click();
-  await page.getByRole('button', { name: 'Stop vocabulary audio', exact: true }).click();
+  const visualLesson = page.getByRole('region', { name: 'YEP interactive visual lesson' });
+  await visualLesson.getByRole('button', { name: 'LISTEN', exact: true }).click();
+  await visualLesson.getByRole('button', { name: 'Play guide', exact: true }).click();
+  await visualLesson.getByRole('button', { name: 'Stop guide', exact: true }).click();
   results.push({ check: 'audio play/pause/resume/replay/stop/speed, lesson and vocabulary controls, error fallback, cancellation on navigation', status: 'PASS', method: 'browser with deterministic speech API double; not audible playback' });
   await context.close();
 
