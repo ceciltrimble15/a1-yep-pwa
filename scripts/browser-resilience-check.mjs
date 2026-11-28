@@ -142,25 +142,25 @@ try {
   await page.locator('#powerName').fill('Sample Explorer');
   await page.getByRole('button', { name: 'Start My YEP Introduction', exact: true }).tap();
   const foundation = page.getByRole('region', { name: 'Interactive illustrated YEP first check-in' });
-  await foundation.getByRole('button', { name: 'Hear lesson', exact: true }).tap();
-  await foundation.getByRole('button', { name: 'Stop lesson', exact: true }).waitFor();
+  await foundation.getByRole('button', { name: 'Hear device voice', exact: true }).tap();
+  await foundation.getByRole('button', { name: 'Stop device voice', exact: true }).waitFor();
   assert.equal(await foundation.getAttribute('data-speaking'), 'false', 'avatar must not pretend to speak while audio is pending');
   assert.ok((await foundation.getByRole('status').last().innerText()).includes('Preparing audio'));
   await page.evaluate(() => speechSynthesis.last.onstart?.());
   await page.waitForFunction(() => document.querySelector('[aria-label="Interactive illustrated YEP first check-in"]')?.dataset.speaking === 'true');
   await foundation.getByRole('button', { name: 'Step 2 of 4: THINK' }).tap();
-  await foundation.getByRole('button', { name: 'Hear lesson', exact: true }).waitFor();
+  await foundation.getByRole('button', { name: 'Hear device voice', exact: true }).waitFor();
   assert.equal(await foundation.getAttribute('data-speaking'), 'false', 'changing the lesson stops speaking animation');
-  await foundation.getByRole('button', { name: 'Hear lesson', exact: true }).tap();
+  await foundation.getByRole('button', { name: 'Hear device voice', exact: true }).tap();
   await page.evaluate(() => speechSynthesis.last.onerror?.({ error: 'synthesis-unavailable' }));
   await foundation.getByRole('status').last().filter({ hasText: 'This device cannot play the guide' }).waitFor();
   assert.equal(await foundation.getAttribute('data-speaking'), 'false', 'speech error returns to readable visual fallback');
   // When a device accepts the speak request but never invokes onstart/onerror,
   // leave pending state automatically and offer readable recovery.
-  await foundation.getByRole('button', { name: 'Hear lesson', exact: true }).tap();
+  await foundation.getByRole('button', { name: 'Hear device voice', exact: true }).tap();
   await foundation.getByRole('status').last().filter({ hasText: 'Audio did not start on this device' }).waitFor({ timeout: 7500 });
   assert.equal(await foundation.getAttribute('data-speaking'), 'false', 'silent engine cannot animate guide speech');
-  assert.equal(await foundation.getByRole('button', { name: 'Hear lesson', exact: true }).isEnabled(), true);
+  assert.equal(await foundation.getByRole('button', { name: 'Hear device voice', exact: true }).isEnabled(), true);
     results.push({ check: 'Foundation pending/start/cancel/error/stalled-engine recovery visual and speech synchronization', status: 'PASS', method: 'deterministic speech events only; audible playback NOT VERIFIED' });
   await context.close();
 
@@ -206,6 +206,27 @@ try {
   await page.getByRole('button', { name: 'Program Home', exact: true }).click();
   assert.equal(await page.locator('[aria-label="The four YEP learning lanes"] > button').count(), 4);
   results.push({ check: 'warm cached offline reload and home navigation', status: 'PASS', limitation: 'first visit requires a connection; physical offline/audio acceptance pending' });
+  await context.close();
+
+  context = await browser.newContext();
+  page = await context.newPage();
+  await page.goto(url, { waitUntil: 'domcontentloaded' });
+  await page.getByRole('checkbox').check();
+  await page.getByRole('button', { name: /01\s*AGES\s*7-10/ }).click();
+  await page.locator('#powerName').fill('Demo Comet');
+  await page.getByRole('button', { name: 'Start My YEP Introduction', exact: true }).click();
+  await page.evaluate(async () => { await navigator.serviceWorker.ready; });
+  await page.waitForFunction(() => !!navigator.serviceWorker.controller);
+  await context.setOffline(true);
+  await page.reload({ waitUntil: 'domcontentloaded' });
+  await page.getByRole('button', { name: 'Start My First Check-In', exact: true }).click();
+  for (const option of ['Building things', 'I keep trying', 'Trying it', 'Help somebody']) {
+    await page.getByRole('button', { name: new RegExp(option) }).click();
+  }
+  await page.getByRole('button', { name: 'Start My First Daily Quest', exact: true }).click();
+  const cafeteria = page.getByRole('img', { name: /^Seven students/ });
+  assert.equal(await cafeteria.evaluate((img) => img.decode().then(() => img.naturalWidth)), 1200, 'new cafeteria artwork works offline without a prior quest visit');
+  results.push({ check: 'Foundation cafeteria artwork loads on a first quest visit while offline', status: 'PASS' });
   await context.close();
   console.log(JSON.stringify(results.map(({ measurements, ...summary }) => summary), null, 2));
 } finally {

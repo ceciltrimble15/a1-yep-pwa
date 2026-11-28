@@ -1,7 +1,9 @@
 import { useYEP } from '../context/YEPContext';
 import { getProgramContent } from '../data/pilotContent';
+import { getReflectionSummary } from '../data/exposureProcess';
 import { MODES } from '../data/modes';
 import { proofDescription, proofStatus } from '../data/proofEvidence';
+import { FoundationSortingReview } from './FoundationActivity';
 import Shell from '../components/Shell';
 import styles from './PilotScreens.module.css';
 import ui from '../styles/ui.module.css';
@@ -138,6 +140,7 @@ export function DemoAdminReview() {
     currentMission,
     missionComplete,
     reflectionSubmitted,
+    reflection,
     finisherLetter,
     mirrorResult,
     directionProfile,
@@ -148,12 +151,14 @@ export function DemoAdminReview() {
   const { weeklyModule } = getProgramContent(mode);
   const weeklyComplete = pilotProgress.weeklyCompleted.length >= weeklyModule.activities.length;
 
+  const mirrorAnswers = getReflectionSummary(mirrorResult);
+
   return (
     <Shell>
       <ScreenHead
         eyebrow="Admin Review · Demo V0.5"
         title="Workbook + Tablet Proof Readout"
-        sub="Read-only review of the active tablet demo record. This is not the final multi-user source-of-truth backend."
+        sub="Review the active demo record and save a facilitator observation on this tablet."
       />
       <div className={styles.profileGrid}>
         <StatusCard label="Program" value={program.program} />
@@ -162,12 +167,14 @@ export function DemoAdminReview() {
         <StatusCard label="My Direction" value={directionProfile?.interest || 'Not explored yet'} />
         <StatusCard label="Direction Reason" value={directionProfile?.why || 'Not recorded yet'} />
         <StatusCard label="Week 1" value={weeklyComplete ? 'Complete' : `${pilotProgress.weeklyCompleted.length}/${weeklyModule.activities.length} complete`} />
+        {mirrorAnswers ? mirrorAnswers.map(({ id, label, answer }) => <StatusCard key={id} label={label} value={answer} />) : <>
         <StatusCard label="Mirror Anchor" value={mirrorResult?.Anchor || 'Not completed'} />
         <StatusCard label="Growth Edge" value={mirrorResult?.Edge || 'Not completed'} />
         <StatusCard label="Learning Style" value={mirrorResult?.Style || 'Not completed'} />
+        </>}
         <StatusCard label="Assigned FINISHER Direction" value={currentMission?.finisherLetter || finisherLetter || 'Not assigned'} />
         <StatusCard label="FINISHER Mission" value={currentMission ? `${missionComplete ? 'Complete' : 'Assigned'} — ${currentMission.title}` : 'Not assigned'} />
-        <StatusCard label="Reflection" value={reflectionSubmitted ? 'Submitted' : 'Open'} />
+        <StatusCard label="Reflection" value={reflectionSubmitted ? reflection : 'Open'} />
       </div>
 
       <div className={styles.stack}>
@@ -176,7 +183,7 @@ export function DemoAdminReview() {
           label="Foundation Guide Coaching"
           status={pilotProgress.dailyQuestCoachedResponse?.reviewed ? 'Guided practice reviewed' : pilotProgress.dailyQuestDraft?.coachAttempts ? 'Guided practice in progress' : 'Not attempted'}
           text={pilotProgress.dailyQuestCoachedResponse?.reviewed
-            ? `Practice responses: ${pilotProgress.dailyQuestCoachedResponse.attempts}. The learner revised an answer with the teaching guide. This is not independent mastery and requires facilitator verification for practical skills.`
+            ? `Practice responses: ${pilotProgress.dailyQuestCoachedResponse.attempts}. ${pilotProgress.dailyQuestCoachedResponse.attempts > 1 ? 'The learner revised an answer with the teaching guide.' : 'The learner selected a response on the first attempt.'} This is not independent mastery and requires facilitator verification for practical skills.`
             : pilotProgress.dailyQuestDraft?.coachAttempts
               ? `Practice attempts so far: ${pilotProgress.dailyQuestDraft.coachAttempts}. ${pilotProgress.dailyQuestDraft.coachPassed ? 'Guided reasoning complete; save the activity to record it.' : 'The learner is working through hints.'}`
               : 'No guided reasoning checkpoint is saved yet.'}
@@ -190,6 +197,7 @@ export function DemoAdminReview() {
               ? `New-situation attempts: ${pilotProgress.dailyQuestDraft.growthAttempts}. ${pilotProgress.dailyQuestDraft.growthPassed ? 'Waiting for reflection and saving.' : 'The learner needs more guided practice.'}`
               : 'The learner has not completed a new-situation transfer or a growth reflection.'}
         />}
+        {mode === 'explorer' && <FoundationSortingReview />}
         <ProofCard label="S.T.E.M.Sin Proof" status={proofStatus(pilotProgress, 'stemSin')} text={proofDescription(pilotProgress, 'stemSin')} />
         <ProofCard label="Boss Challenge Proof" status={pilotProgress.bossComplete ? 'Complete' : 'Open'} text={pilotProgress.bossText} />
         <ProofCard label="Mentor Question Proof" status={pilotProgress.mentorQuestion ? 'Saved' : 'Open'} text={pilotProgress.mentorQuestion} />
