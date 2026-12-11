@@ -1,8 +1,9 @@
 import { useEffect, useRef, useState } from 'react';
 import { VERIFIED_HISTORY_LESSONS, HISTORY_AGE_REQUIREMENTS } from './verifiedLessons';
 import { INTERNET_AGE_LESSONS } from './internetAgeLessons';
-const ALL_HISTORY_LESSONS = [...VERIFIED_HISTORY_LESSONS, ...INTERNET_AGE_LESSONS];
+import { HERITAGE_SOURCE_LESSON, canOpenHeritagePathway } from './heritageSources';
 import styles from './HistoryLearningStudio.module.css';
+const ALL_HISTORY_LESSONS = [...VERIFIED_HISTORY_LESSONS, ...INTERNET_AGE_LESSONS, HERITAGE_SOURCE_LESSON];
 
 /* Future full-app teaching component. Intentionally not mounted into current POC router. */
 function TeachingScene({ type, speaking }) {
@@ -47,6 +48,8 @@ export default function HistoryLearningStudio() {
   const [message,setMessage] = useState('');
   const audioRef=useRef(null);
   const lesson=ALL_HISTORY_LESSONS.find(l=>l.id===lessonId);
+  const isHeritage=lesson.id===HERITAGE_SOURCE_LESSON.id;
+  const isAvailable=!isHeritage||canOpenHeritagePathway(ageBand);
   const scene=lesson.scenes[sceneIndex];
   const result=answer?lesson.challenge.choices.find(choice=>choice.id===answer):null;
   const supported=typeof window!=='undefined'&&!!window.speechSynthesis&&!!window.SpeechSynthesisUtterance;
@@ -58,6 +61,7 @@ export default function HistoryLearningStudio() {
   }
   useEffect(()=>()=>{const old=audioRef.current;audioRef.current=null;if(old){old.onstart=null;old.onend=null;old.onerror=null;}if(typeof window!=='undefined'&&window.speechSynthesis)window.speechSynthesis.cancel();},[]);
   function selectLesson(id){ stop();setLessonId(id);setSceneIndex(0);setLearningMode('watch');setAnswer('');setReflection('');setMessage('');}
+  function changePathway(event){setAgeBand(event.target.value);if(isHeritage){stop();setAnswer('');setReflection('');setMessage('');setLearningMode('watch');setSceneIndex(0);}}
   function nextScene(i){stop();setSceneIndex(i);setLearningMode('watch');setMessage('');}
   function narrate(){ if(!supported){setMessage('Audio is not supported on this device. Read the lesson text instead.');return;}
     stop();setMessage('Preparing voice...');
@@ -68,22 +72,26 @@ export default function HistoryLearningStudio() {
       window.speechSynthesis.speak(speech);
     }catch{setMessage('Audio could not start. The lesson text is available.');}
   }
-  return <section className={styles.studio} aria-label="Verified Black business history learning studio">
-    <div className={styles.heading}><small>YEP · BUSINESS HISTORY · FULL APP DEVELOPMENT</small><h2>Builders. Owners. Problem Solvers.</h2><p>Learn how Black American men built enterprises, then solve a business problem yourself. This activity is a development example and does not award FINISHER points yet.</p></div>
-    <div className={styles.lessonPicker} aria-label="Select a verified entrepreneur">
+  return <section className={styles.studio} aria-label="Black American history learning studio">
+    <div className={styles.heading}><small>YEP · BUSINESS HISTORY · FULL APP DEVELOPMENT</small><h2>Builders. Owners. Problem Solvers.</h2><p>Learn how Black American builders created enterprises and communities, then put what you learn to work. This activity is a development example and does not award FINISHER points yet.</p></div>
+    <div className={styles.lessonPicker} aria-label="Select a history lesson">
       {ALL_HISTORY_LESSONS.map(item=><button type="button" key={item.id} aria-pressed={item.id===lessonId} onClick={()=>selectLesson(item.id)}><b>{item.name}</b><small>{item.category}</small></button>)}
     </div>
-    <label className={styles.age}>Learning age pathway <select value={ageBand} onChange={e=>setAgeBand(e.target.value)}>{Object.keys(HISTORY_AGE_REQUIREMENTS).map(x=><option key={x} value={x}>{x} years</option>)}</select></label>
+    <label className={styles.age}>Learning age pathway <select value={ageBand} onChange={changePathway}>{Object.keys(HISTORY_AGE_REQUIREMENTS).map(x=><option key={x} value={x}>{x} years</option>)}</select></label>
     <div className={styles.lesson}>
       <div className={styles.context}><span>{lesson.name} · {lesson.years}</span><h3>{lesson.title}</h3><p>{lesson.hook}</p></div>
+      {!isAvailable?<div role="status" className={styles.narration}>This source lab is for the 14–17 and 18–24 pathways. Pick one of those pathways to open the lesson.</div>:<>
+      {lesson.contentNote&&<p className={styles.narration}>{lesson.contentNote}</p>}
       <div className={styles.modeSelector} role="group" aria-label="Choose learning mode"><button type="button" aria-pressed={learningMode==='watch'} onClick={()=>{stop();setLearningMode('watch')}}>WATCH IT</button><button type="button" aria-pressed={learningMode==='listen'} onClick={()=>{stop();setLearningMode('listen');setMessage('Tap Listen to guide to hear the scene.')}}>LISTEN</button><button type="button" aria-pressed={learningMode==='try'} onClick={()=>{stop();setLearningMode('try')}}>TRY IT</button></div>
       {learningMode!=='try'&&<div className={styles.picture}><TeachingScene type={scene.scene} speaking={speaking}/></div>}
       {learningMode!=='try'&&<nav className={styles.steps} aria-label="Lesson scene navigation">{lesson.scenes.map((item,i)=><button key={item.title} aria-current={i===sceneIndex?'step':undefined} onClick={()=>nextScene(i)}>{i+1}. {item.title}</button>)}</nav>}
       {learningMode!=='try'&&<div className={styles.narration} aria-live="polite"><strong>{scene.title}</strong><p>{scene.narration}</p><em>{scene.question}</em><div className={styles.audio}><button type="button" onClick={speaking?stop:narrate}>{speaking?'Stop guide':'Listen to guide'}</button><span role="status">{message}</span></div></div>}
       <details className={styles.receipts}><summary>VIEW VERIFIED HISTORY & SOURCES</summary><h4>Check the receipts</h4><ul>{lesson.factChecks.map(f=><li key={f.claim}>{f.claim} <small>{f.citation}</small></li>)}</ul>{lesson.sources.map(f=><a key={f.url} href={f.url} target="_blank" rel="noopener noreferrer">{f.label}</a>)}</details>
+      {lesson.adultReadings&&ageBand==='18-24'&&<details className={styles.receipts}><summary>COMPARE THE READINGS · ADULT PATHWAY</summary><ul>{lesson.adultReadings.map(item=><li key={item.title}><strong>{item.title}</strong> <small>{item.boundary}</small> <a href={item.url} target="_blank" rel="noopener noreferrer">{item.linkLabel}</a></li>)}</ul></details>}
       {learningMode==='try'&&<fieldset className={styles.challenge}><legend><strong>YOUR TURN:</strong> {lesson.challenge.question}</legend>{lesson.challenge.choices.map(choice=><label key={choice.id} data-picked={answer===choice.id}><input type="radio" name={lesson.id} value={choice.id} checked={answer===choice.id} onChange={()=>setAnswer(choice.id)} />{choice.label}</label>)}{result&&<p role="status" className={styles.feedback}>{result.feedback}</p>}</fieldset>}
-      {learningMode==='try'&&<div className={styles.reflect}><label htmlFor="history-reflection">{lesson.reflection}</label><textarea id="history-reflection" value={reflection} onChange={e=>setReflection(e.target.value)} maxLength={600} placeholder="Write or explain your idea..." /><p>{HISTORY_AGE_REQUIREMENTS[ageBand].directions}</p><strong>{result?.correct&&reflection.trim().length>=12?'Practice response ready to discuss. Not saved or sent. No XP awarded.':'Choose a supported business decision and explain your thinking to complete this practice.'}</strong></div>}
-      {learningMode!=='try'&&<button className={styles.nextMove} type="button" onClick={()=>{stop();setLearningMode('try')}}>Ready to solve the business challenge? TRY IT →</button>}
+      {learningMode==='try'&&<div className={styles.reflect}><label htmlFor="history-reflection">{lesson.reflection}</label><textarea id="history-reflection" value={reflection} onChange={e=>setReflection(e.target.value)} maxLength={600} placeholder="Write or explain your idea..." /><p>{lesson.pathwayDirections?.[ageBand]??HISTORY_AGE_REQUIREMENTS[ageBand].directions}</p><strong>{result?.correct&&reflection.trim().length>=12?'Practice response ready to discuss. Not saved or sent. No XP awarded.':'Choose an answer supported by the lesson and explain your thinking.'}</strong></div>}
+      {learningMode!=='try'&&<button className={styles.nextMove} type="button" onClick={()=>{stop();setLearningMode('try')}}>{isHeritage?"Ready to check the evidence? TRY IT →":"Ready to solve the business challenge? TRY IT →"}</button>}
+      </>}
     </div>
   </section>;
 }

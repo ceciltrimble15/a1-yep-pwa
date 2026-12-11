@@ -89,3 +89,8 @@ E. Add additional Black History modules each month with versioned editorial evid
 **Hold launch** when factual claims are unverified, youth safety is unresolved, content is too advanced for an age band, or offline progress loses work. **Kill individual content** when a claim cannot be sourced or the activity cannot be delivered safely.
 
 **Implementation note:** The current repo's main app is a POC-style React Vite application (`src/App.jsx` switches between POC screens). This feature lives in `full-app/black-history/` and is intentionally not imported by `src/App.jsx`. Build a proper full-app shell/quest engine first, then wire it in. Never sneak this into the POC as an unreviewed feature.
+
+## Source Lab: Who Wrote the Label?
+This development-only lesson is visible in /history.html, with lesson content enabled for 14–17 and 18–24. Compare the 1705 Virginia statute with Jack D. Forbes’s analysis and the existence of Black Cincinnati oral histories. It teaches what classification records can support, not how to assign anyone a lineage. No youth information, family records, submission, points, or new production integration. The sources are labeled separately and the legal term is contextualized. Keep in adult review pending educator/facilitator and physical-device signoff.
+
+After the production build: `CHROMIUM_EXECUTABLE_PATH=/usr/bin/chromium node full-app/black-history/browser-check.mjs` (or omit the variable to use Playwright’s Chromium).
